@@ -1,0 +1,542 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>排出枚数計算表</title>
+    <style>
+        /* 全体のスタイル */
+        html, body {
+            height: 100%;
+            margin: 0;
+            padding: 0;
+            background-color: #f5f5f7;
+            font-family: 'Helvetica Neue', Arial, 'Hiragino Kaku Gothic ProN', 'Hiragino Sans', Meiryo, sans-serif;
+        }
+
+        .app-container {
+            width: 100%;
+            height: 100dvh; 
+            max-width: 500px;
+            margin: 0 auto;
+            background-color: #ffffff;
+            padding: 16px 16px 24px 16px;
+            box-sizing: border-box;
+            display: flex;
+            flex-direction: column;
+        }
+
+        h1 {
+            text-align: center;
+            font-size: 26px;
+            color: #333333;
+            margin: 0 0 16px 0;
+            padding-bottom: 8px;
+            border-bottom: 3px solid #007AFF;
+        }
+
+        /* スクロール可能なメインエリア */
+        .main-content {
+            flex-grow: 1;
+            overflow-y: auto; 
+            padding-bottom: 16px;
+        }
+
+        .inputs-wrapper {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            margin-bottom: 20px;
+        }
+
+        /* 条件グループの枠組み */
+        .condition-group {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            background-color: #fcfcfd;
+            border: 2px solid #e5e5ea;
+            border-radius: 12px;
+            padding: 16px;
+        }
+
+        .condition-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 2px solid #e5e5ea;
+            padding-bottom: 8px;
+        }
+
+        .condition-title {
+            font-size: 16px;
+            font-weight: bold;
+            color: #333333;
+        }
+
+        /* 2つ目の条件を追加するボタン */
+        .btn-add-condition {
+            background-color: transparent;
+            border: 2px dashed #007AFF;
+            color: #007AFF;
+            border-radius: 12px;
+            padding: 16px;
+            font-size: 16px;
+            font-weight: bold;
+            text-align: center;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+
+        .btn-add-condition:active {
+            background-color: #eef5ff;
+        }
+
+        /* 2つ目の条件を閉じる（削除）ボタン */
+        .btn-remove-condition {
+            background-color: transparent;
+            border: none;
+            color: #FF3B30;
+            font-size: 14px;
+            font-weight: bold;
+            cursor: pointer;
+            padding: 4px;
+        }
+
+        .input-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        label {
+            text-align: center;
+            font-size: 16px;
+            font-weight: bold;
+            color: #555555;
+            margin-bottom: 6px;
+        }
+
+        input[type="number"], select {
+            width: 100%;
+            height: 56px;
+            font-size: 22px;
+            border: 2px solid #cccccc;
+            border-radius: 12px;
+            box-sizing: border-box;
+            background-color: #fafafa;
+            color: #333333;
+            text-align: center;
+            text-align-last: center;
+        }
+
+        input[type="number"]:focus, select:focus {
+            outline: none;
+            border-color: #007AFF;
+            background-color: #ffffff;
+        }
+
+        .reset-btn {
+            background-color: transparent;
+            border: none;
+            color: #007AFF;
+            font-size: 14px;
+            margin-top: 8px;
+            cursor: pointer;
+            text-align: center;
+            font-weight: bold;
+        }
+
+        /* 結果表示エリア */
+        .result-box {
+            background-color: #eef5ff;
+            border: 2px solid #cce0ff;
+            border-radius: 16px;
+            padding: 20px 16px;
+            text-align: center;
+            box-shadow: 0 4px 12px rgba(0, 122, 255, 0.05);
+            margin-bottom: 20px;
+        }
+
+        .result-label {
+            font-size: 16px;
+            color: #0056b3;
+            margin-bottom: 6px;
+            font-weight: bold;
+        }
+
+        .result-value {
+            font-size: 42px;
+            font-weight: bold;
+            color: #007AFF;
+            word-break: break-all;
+            line-height: 1.1;
+        }
+
+        /* ボタン類のスタイル */
+        .btn {
+            width: 100%;
+            height: 54px;
+            font-size: 18px;
+            font-weight: bold;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: opacity 0.2s;
+        }
+
+        .btn:active {
+            opacity: 0.8;
+        }
+
+        .btn-save {
+            background-color: #007AFF;
+            color: #ffffff;
+            margin-bottom: 24px;
+        }
+
+        /* 履歴表示エリア */
+        .history-section {
+            border-top: 1px dashed #cccccc;
+            padding-top: 16px;
+        }
+
+        .history-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+
+        .history-title {
+            font-size: 16px;
+            font-weight: bold;
+            color: #555555;
+        }
+
+        .btn-clear {
+            background-color: transparent;
+            border: none;
+            color: #FF3B30;
+            font-size: 14px;
+            font-weight: bold;
+            cursor: pointer;
+            padding: 4px 8px;
+        }
+
+        .history-list {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .history-item {
+            background-color: #f8f9fa;
+            border: 1px solid #e5e5ea;
+            border-radius: 8px;
+            padding: 12px;
+            font-size: 14px;
+            color: #333333;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .history-time {
+            font-size: 11px;
+            color: #8e8e93;
+        }
+
+        .history-formula {
+            color: #666666;
+        }
+
+        .history-result {
+            font-size: 18px;
+            font-weight: bold;
+            color: #007AFF;
+            text-align: right;
+            margin-top: -18px; 
+        }
+
+        .no-history {
+            text-align: center;
+            color: #8e8e93;
+            font-size: 14px;
+            padding: 16px 0;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="app-container">
+        <h1>排出枚数計算表</h1>
+
+        <div class="main-content">
+            
+            <div class="inputs-wrapper">
+                <!-- ================= 条件 1 ================= -->
+                <div class="condition-group">
+                    <div class="condition-header">
+                        <span class="condition-title">条件 1</span>
+                    </div>
+                    
+                    <div class="input-group">
+                        <label for="discharge-qty-1">生産バール数／(日)</label>
+                        <input type="number" id="discharge-qty-1" placeholder="0" oninput="calculate()">
+                    </div>
+
+                    <div class="input-group">
+                        <label>製品W数</label>
+                        <select id="w-select-1" onchange="handleWChange(1)">
+                            <option value="20">20</option>
+                            <option value="30">30</option>
+                            <option value="50">50</option>
+                            <option value="80">80</option>
+                            <option value="100">100</option>
+                            <option value="custom">＋ 直接入力する...</option>
+                        </select>
+                        <input type="number" id="w-input-1" placeholder="任意の数字を入力" oninput="calculate()" style="display: none;">
+                        <button id="w-reset-1" class="reset-btn" onclick="resetWSelect(1)" style="display: none;">▼ プルダウンに戻す</button>
+                    </div>
+
+                    <div class="input-group">
+                        <label for="cut-count-1">カット丁数</label>
+                        <select id="cut-count-1" onchange="calculate()" oninput="calculate()">
+                            <option value="7">7</option>
+                            <option value="3">3</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- 条件追加ボタン -->
+                <button class="btn-add-condition" id="btn-add-condition" onclick="toggleCondition2()">＋ 2つ目の条件を追加</button>
+
+                <!-- ================= 条件 2 (初期非表示) ================= -->
+                <div class="condition-group" id="condition-group-2" style="display: none;">
+                    <div class="condition-header">
+                        <span class="condition-title">条件 2</span>
+                        <button class="btn-remove-condition" onclick="removeCondition2()">✖ 削除する</button>
+                    </div>
+                    
+                    <div class="input-group">
+                        <label for="discharge-qty-2">生産バール数／(日)</label>
+                        <input type="number" id="discharge-qty-2" placeholder="0" oninput="calculate()">
+                    </div>
+
+                    <div class="input-group">
+                        <label>製品W数</label>
+                        <select id="w-select-2" onchange="handleWChange(2)">
+                            <option value="20">20</option>
+                            <option value="30">30</option>
+                            <option value="50">50</option>
+                            <option value="80">80</option>
+                            <option value="100">100</option>
+                            <option value="custom">＋ 直接入力する...</option>
+                        </select>
+                        <input type="number" id="w-input-2" placeholder="任意の数字を入力" oninput="calculate()" style="display: none;">
+                        <button id="w-reset-2" class="reset-btn" onclick="resetWSelect(2)" style="display: none;">▼ プルダウンに戻す</button>
+                    </div>
+
+                    <div class="input-group">
+                        <label for="cut-count-2">カット丁数</label>
+                        <select id="cut-count-2" onchange="calculate()" oninput="calculate()">
+                            <option value="7">7</option>
+                            <option value="3">3</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 結果表示 -->
+            <div class="result-box">
+                <div class="result-label">合計 計算結果</div>
+                <div class="result-value" id="result-display">0</div>
+            </div>
+
+            <!-- 履歴保存ボタン -->
+            <button class="btn btn-save" onclick="saveToHistory()">この結果を履歴に保存</button>
+
+            <!-- 履歴一覧 -->
+            <div class="history-section">
+                <div class="history-header">
+                    <span class="history-title">計算履歴</span>
+                    <button class="btn-clear" onclick="clearHistory()">履歴をクリア</button>
+                </div>
+                <div id="history-list" class="history-list">
+                    <!-- ここに履歴が入ります -->
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <script>
+        // 2つ目の条件が開いているかどうかの判定フラグ
+        let isCondition2Active = false;
+
+        // 2つ目の条件を開く処理
+        function toggleCondition2() {
+            isCondition2Active = true;
+            document.getElementById('btn-add-condition').style.display = 'none';
+            document.getElementById('condition-group-2').style.display = 'flex';
+            calculate();
+        }
+
+        // 2つ目の条件を閉じる（削除する）処理
+        function removeCondition2() {
+            isCondition2Active = false;
+            document.getElementById('btn-add-condition').style.display = 'block';
+            document.getElementById('condition-group-2').style.display = 'none';
+            
+            // 閉じたときに中身の数字をリセットする
+            document.getElementById('discharge-qty-2').value = '';
+            resetWSelect(2);
+            document.getElementById('cut-count-2').value = '7';
+            calculate();
+        }
+
+        // W数の制御 (num引数で 1 または 2 を指定してどちらを動かすか判定)
+        function handleWChange(num) {
+            const select = document.getElementById('w-select-' + num);
+            const input = document.getElementById('w-input-' + num);
+            const resetBtn = document.getElementById('w-reset-' + num);
+
+            if (select.value === 'custom') {
+                select.style.display = 'none';
+                input.style.display = 'block';
+                resetBtn.style.display = 'block';
+                input.value = '';
+                input.focus();
+            }
+            calculate();
+        }
+
+        function resetWSelect(num) {
+            const select = document.getElementById('w-select-' + num);
+            const input = document.getElementById('w-input-' + num);
+            const resetBtn = document.getElementById('w-reset-' + num);
+
+            select.style.display = 'block';
+            input.style.display = 'none';
+            resetBtn.style.display = 'none';
+            select.value = '20';
+            calculate();
+        }
+
+        // 全ての値を取得し、足し合わせる関数
+        function getCurrentValues() {
+            // ----- 条件1の計算 -----
+            const qty1 = Number(document.getElementById('discharge-qty-1').value) || 0;
+            const cut1 = Number(document.getElementById('cut-count-1').value) || 0;
+            let w1 = 0;
+            const select1 = document.getElementById('w-select-1');
+            if (select1.style.display === 'none') {
+                w1 = Number(document.getElementById('w-input-1').value) || 0;
+            } else {
+                w1 = Number(select1.value) || 0;
+            }
+            const total1 = qty1 * w1 * cut1;
+
+            // ----- 条件2の計算 -----
+            let qty2 = 0, cut2 = 0, w2 = 0, total2 = 0;
+            
+            // 条件2が開いている場合のみ計算する
+            if (isCondition2Active) {
+                qty2 = Number(document.getElementById('discharge-qty-2').value) || 0;
+                cut2 = Number(document.getElementById('cut-count-2').value) || 0;
+                const select2 = document.getElementById('w-select-2');
+                if (select2.style.display === 'none') {
+                    w2 = Number(document.getElementById('w-input-2').value) || 0;
+                } else {
+                    w2 = Number(select2.value) || 0;
+                }
+                total2 = qty2 * w2 * cut2;
+            }
+
+            // 合計
+            const finalTotal = total1 + total2;
+            
+            return { 
+                qty1, w1, cut1, total1, 
+                qty2, w2, cut2, total2, 
+                finalTotal 
+            };
+        }
+
+        // リアルタイム計算の実行
+        function calculate() {
+            const vals = getCurrentValues();
+            document.getElementById('result-display').textContent = vals.finalTotal.toLocaleString();
+        }
+
+        // 履歴を保存する関数
+        function saveToHistory() {
+            const vals = getCurrentValues();
+            
+            // どちらの数量も未入力の場合は保存しない
+            if (vals.qty1 === 0 && vals.w1 === 0 && vals.qty2 === 0 && vals.w2 === 0) return;
+
+            const now = new Date();
+            const timeString = `${now.getMonth() + 1}/${now.getDate()} ${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+
+            // 履歴に表示する計算式の文字列を作成
+            let formulaStr = `${vals.qty1.toLocaleString()} × ${vals.w1.toLocaleString()}W × ${vals.cut1}丁`;
+            
+            // 条件2が入力されていれば、式を足す
+            if (isCondition2Active && (vals.qty2 > 0 || vals.w2 > 0)) {
+                formulaStr = `(${formulaStr}) + (${vals.qty2.toLocaleString()} × ${vals.w2.toLocaleString()}W × ${vals.cut2}丁)`;
+            }
+
+            const newItem = {
+                time: timeString,
+                formula: formulaStr,
+                result: vals.finalTotal.toLocaleString()
+            };
+
+            let history = JSON.parse(localStorage.getItem('loss_calc_history')) || [];
+            history.unshift(newItem);
+            localStorage.setItem('loss_calc_history', JSON.stringify(history));
+
+            renderHistory();
+        }
+
+        // 履歴を画面に描画する関数
+        function renderHistory() {
+            const historyList = document.getElementById('history-list');
+            const history = JSON.parse(localStorage.getItem('loss_calc_history')) || [];
+
+            if (history.length === 0) {
+                historyList.innerHTML = '<div class="no-history">履歴はありません</div>';
+                return;
+            }
+
+            historyList.innerHTML = history.map(item => {
+                // 古いバージョンの履歴データとの互換性を保つための処理
+                const formulaText = item.formula ? item.formula : `${item.qty} × ${item.w}W × ${item.cut}丁`;
+                
+                return `
+                    <div class="history-item">
+                        <span class="history-time">${item.time}</span>
+                        <span class="history-formula">${formulaText}</span>
+                        <div class="history-result">${item.result}</div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // 履歴をすべて削除する関数
+        function clearHistory() {
+            if (confirm('すべての履歴を削除してもよろしいですか？')) {
+                localStorage.removeItem('loss_calc_history');
+                renderHistory();
+            }
+        }
+
+        // 起動時の処理
+        window.onload = function() {
+            calculate();
+            renderHistory(); 
+        };
+    </script>
+</body>
+</html>
